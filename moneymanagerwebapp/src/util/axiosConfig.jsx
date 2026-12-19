@@ -1,5 +1,6 @@
 import axios from "axios";
 import { BASE_URL } from "./apiEndpoints.js";
+import { clearSession, getToken, isTokenValid } from "./auth.js";
 
 const axiosConfig = axios.create({
   baseURL: BASE_URL,
@@ -18,6 +19,13 @@ const excludeEndpoints = [
   "/health",
 ];
 
+const redirectToLogin = () => {
+  clearSession(true);
+  if (window.location.pathname !== "/login") {
+    window.location.href = "/login";
+  }
+};
+
 // Request interceptor
 axiosConfig.interceptors.request.use(
   (config) => {
@@ -26,9 +34,14 @@ axiosConfig.interceptors.request.use(
     });
 
     if (!shouldSkipToken) {
-      const accessToken = localStorage.getItem("token");
+      const accessToken = getToken();
 
       if (accessToken) {
+        // Token already expired: log out now instead of sending a doomed request
+        if (!isTokenValid()) {
+          redirectToLogin();
+          return Promise.reject(new Error("Session expired"));
+        }
         config.headers.Authorization = `Bearer ${accessToken}`;
       }
     }
@@ -47,8 +60,11 @@ axiosConfig.interceptors.response.use(
   },
   (error) => {
     if (error.response) {
-      if (error.response.status === 401) {
-        window.location.href = "/login";
+      const isAuthCall = excludeEndpoints.some((endpoint) =>
+        error.config?.url?.includes(endpoint),
+      );
+      if (error.response.status === 401 && !isAuthCall) {
+        redirectToLogin();
       } else if (error.response.status === 500) {
         console.error("Server error. Please try again later");
       }

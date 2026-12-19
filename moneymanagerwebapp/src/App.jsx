@@ -9,6 +9,8 @@ import Signup from "./pages/Signup.jsx";
 import { Toaster } from "react-hot-toast";
 import LandingPage from "./pages/LandingPage.jsx";
 import Reports from "./pages/Reports.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { isTokenValid } from "./util/auth.js";
 
 const App = () => {
   return (
@@ -18,14 +20,56 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Root />} />
           <Route path="/home" element={<LandingPage />} />
-          <Route path="/dashboard" element={<Home />} />
-          <Route path="/income" element={<Income />} />
-          <Route path="/expense" element={<Expense />} />
-          <Route path="/category" element={<Category />} />
-          <Route path="/filter" element={<Filter />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Home />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/income"
+            element={
+              <ProtectedRoute>
+                <Income />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/expense"
+            element={
+              <ProtectedRoute>
+                <Expense />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/category"
+            element={
+              <ProtectedRoute>
+                <Category />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/filter"
+            element={
+              <ProtectedRoute>
+                <Filter />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/reports" element={<Reports />} />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <Reports />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </>
@@ -33,7 +77,7 @@ const App = () => {
 };
 
 const Root = () => {
-  const isAuthenticated = !!localStorage.getItem("token");
+  const isAuthenticated = isTokenValid();
   return isAuthenticated ? (
     <Navigate to="/dashboard" />
   ) : (

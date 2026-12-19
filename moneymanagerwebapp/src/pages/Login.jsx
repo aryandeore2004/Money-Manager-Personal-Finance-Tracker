@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets.js";
 import Input from "../components/Input.jsx";
@@ -8,6 +8,13 @@ import { API_ENDPOINTS } from "../util/apiEndpoints.js";
 import { AppContext } from "../context/AppContext.jsx";
 import { LoaderCircle } from "lucide-react";
 import Header from "../components/Header.jsx";
+import toast from "react-hot-toast";
+import {
+  SESSION_EXPIRED_KEY,
+  clearSession,
+  getToken,
+  isTokenValid,
+} from "../util/auth.js";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -17,6 +24,20 @@ const Login = () => {
   const { setUser } = useContext(AppContext);
 
   const navigate = useNavigate();
+
+  // Show a message when the user was sent here because their session expired
+  useEffect(() => {
+    const hadExpiredToken = getToken() && !isTokenValid();
+    if (hadExpiredToken) {
+      clearSession();
+    }
+    if (sessionStorage.getItem(SESSION_EXPIRED_KEY) || hadExpiredToken) {
+      sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+      toast.error("Your session has expired. Please log in again.", {
+        id: "session-expired",
+      });
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
