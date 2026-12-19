@@ -2,7 +2,9 @@ package in.aryandeore.moneymanager.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import in.aryandeore.moneymanager.dto.ExpenseDTO;
 import in.aryandeore.moneymanager.dto.IncomeDTO;
@@ -27,11 +29,29 @@ public class IncomeService {
     // Adds a new expense to the database
     public IncomeDTO addIncome(IncomeDTO dto) {
         ProfileEntity profile = profileService.getCurrentProfile();
-        CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
+        CategoryEntity category = categoryRepository.findByIdAndProfileId(dto.getCategoryId(), profile.getId())
                 .orElseThrow(() -> new RuntimeException("Category not found"));
         IncomeEntity newExpense = toEntity(dto, profile, category);
         newExpense = incomeRepository.save(newExpense);
         return toDTO(newExpense);
+    }
+
+    // Update an existing income of the current user
+    public IncomeDTO updateIncome(Long incomeId, IncomeDTO dto) {
+        ProfileEntity profile = profileService.getCurrentProfile();
+        IncomeEntity entity = incomeRepository.findById(incomeId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Income not found"));
+        if (!entity.getProfile().getId().equals(profile.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to update this income");
+        }
+        CategoryEntity category = categoryRepository.findByIdAndProfileId(dto.getCategoryId(), profile.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+        entity.setName(dto.getName());
+        entity.setIcon(dto.getIcon());
+        entity.setAmount(dto.getAmount());
+        entity.setDate(dto.getDate());
+        entity.setCategory(category);
+        return toDTO(incomeRepository.save(entity));
     }
 
     // Retrieves all incomes for current month/based on the start date and end date

@@ -3,13 +3,14 @@ import EmojiPickerPopup from "./EmojiPickerPopup.jsx";
 import Input from "./Input.jsx";
 import {LoaderCircle} from "lucide-react";
 
-const AddIncomeForm = ({onAddIncome, categories}) => {
+// Used for both adding and editing. Pass initialData + isEditing to edit an existing income.
+const AddIncomeForm = ({onAddIncome, categories, initialData, isEditing}) => {
     const [income, setIncome] = useState({
-        name: '',
-        amount: '',
-        date: '',
-        icon: '',
-        categoryId: ''
+        name: initialData?.name ?? '',
+        amount: initialData?.amount ?? '',
+        date: initialData?.date ?? '',
+        icon: initialData?.icon ?? '',
+        categoryId: initialData?.categoryId ?? ''
     })
     const [loading, setLoading] = useState(false);
 
@@ -22,7 +23,7 @@ const AddIncomeForm = ({onAddIncome, categories}) => {
         setIncome({...income, [key]: value});
     }
 
-    const handleAddIncome = async () => {
+    const handleSubmit = async () => {
         setLoading(true);
         try {
             await onAddIncome(income);
@@ -78,17 +79,18 @@ const AddIncomeForm = ({onAddIncome, categories}) => {
 
             <div className="flex justify-end mt-6">
                 <button
-                    onClick={handleAddIncome}
+                    type="button"
+                    onClick={handleSubmit}
                     disabled={loading}
                     className="add-btn add-btn-fill">
                     {loading ? (
                         <>
                             <LoaderCircle className="w-4 h-4 animate-spin"/>
-                            Adding...
+                            {isEditing ? "Updating..." : "Adding..."}
                         </>
                     ): (
                         <>
-                            Add Income
+                            {isEditing ? "Update Income" : "Add Income"}
                         </>
                     )}
                 </button>

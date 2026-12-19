@@ -9,6 +9,8 @@ import in.aryandeore.moneymanager.dto.CategoryDTO;
 import in.aryandeore.moneymanager.entity.CategoryEntity;
 import in.aryandeore.moneymanager.entity.ProfileEntity;
 import in.aryandeore.moneymanager.repository.CategoryRepository;
+import in.aryandeore.moneymanager.repository.ExpenseRepository;
+import in.aryandeore.moneymanager.repository.IncomeRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +21,8 @@ public class CategoryService {
 
     private final ProfileService profileService;
     private final CategoryRepository categoryRepository;
+    private final IncomeRepository incomeRepository;
+    private final ExpenseRepository expenseRepository;
 
     //save category
     public CategoryDTO saveCategory(CategoryDTO categoryDTO) {
@@ -54,6 +58,18 @@ public class CategoryService {
         existingCategory.setIcon(dto.getIcon());
         existingCategory = categoryRepository.save(existingCategory);
         return toDTO(existingCategory);
+    }
+
+    //delete a category (only if no income/expense uses it)
+    public void deleteCategory(Long categoryId) {
+        ProfileEntity profile = profileService.getCurrentProfile();
+        CategoryEntity category = categoryRepository.findByIdAndProfileId(categoryId, profile.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found or not accessible"));
+        if (incomeRepository.existsByCategoryId(categoryId) || expenseRepository.existsByCategoryId(categoryId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This category is used by existing income or expense records. Edit or delete those records first.");
+        }
+        categoryRepository.delete(category);
     }
 
     //helper methods

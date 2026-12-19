@@ -1,12 +1,18 @@
 import moment from "moment";
 import {Download, Mail} from "lucide-react";
 import TransactionInfoCard from "./TransactionInfoCard.jsx";
+import Pagination from "./Pagination.jsx";
+import usePagination from "../hooks/usePagination.js";
 
-const ExpenseList = ({ transactions, onDelete, onDownload, onEmail }) => {
+const PAGE_SIZE = 10;
+
+const ExpenseList = ({ transactions, onDelete, onEdit, onDownload, onEmail }) => {
+    const {pageItems, page, totalPages, setPage} = usePagination(transactions, PAGE_SIZE);
+
     return (
         <div className="card">
             <div className="flex items-center justify-between">
-                <h5 className="text-lg">All Expanses</h5>
+                <h5 className="text-lg">All Expenses</h5>
                 <div className="flex items-center justify-end gap-2">
                     <button className="card-btn" onClick={onEmail}>
                         <Mail size={15} className="text-base" /> Email
@@ -17,8 +23,12 @@ const ExpenseList = ({ transactions, onDelete, onDownload, onEmail }) => {
                 </div>
             </div>
 
+            {transactions?.length === 0 && (
+                <p className="text-gray-500 mt-4">No expenses added this month yet.</p>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2">
-                {transactions?.map((expense) => (
+                {pageItems.map((expense) => (
                     <TransactionInfoCard
                         key={expense.id}
                         title={expense.name}
@@ -26,10 +36,13 @@ const ExpenseList = ({ transactions, onDelete, onDownload, onEmail }) => {
                         date={moment(expense.date).format("Do MMM YYYY")}
                         amount={expense.amount}
                         type="expense"
+                        onEdit={() => onEdit(expense)}
                         onDelete={() => onDelete(expense.id)}
                     />
                 ))}
             </div>
+
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
     );
 };

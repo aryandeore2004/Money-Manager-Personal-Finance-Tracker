@@ -1,9 +1,11 @@
-import {Trash2, TrendingDown, TrendingUp, UtensilsCrossed} from "lucide-react";
-import income from "../pages/Income.jsx";
+import {Pencil, Trash2, TrendingDown, TrendingUp, UtensilsCrossed} from "lucide-react";
 import {addThousandsSeparator} from "../util/util.js";
 
-const TransactionInfoCard = ({icon, title, date, amount, type, hideDeleteBtn, onDelete}) => {
+// Edit button shows only when onEdit is passed, delete button hides with hideDeleteBtn
+const TransactionInfoCard = ({icon, title, date, amount, type, hideDeleteBtn, onDelete, onEdit}) => {
     const getAmountStyles = () => type === 'income'? 'bg-green-50  text-green-800': 'bg-red-50 text-red-800';
+    // Always visible on touch screens, shown on hover on desktop
+    const actionBtn = "text-gray-400 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer";
     return (
         <div className="group relative flex items-center gap-4 mt-2 p-3 rounded-lg hover:bg-gray-100/60">
             <div className="w-12 h-12 flex items-center justify-center text-xl text-gray-800 bg-gray-100 rounded-full">
@@ -21,10 +23,22 @@ const TransactionInfoCard = ({icon, title, date, amount, type, hideDeleteBtn, on
                 </div>
 
                 <div className="flex items-center gap-2">
+                    {onEdit && (
+                        <button
+                            type="button"
+                            onClick={onEdit}
+                            title="Edit"
+                            className={`${actionBtn} hover:text-blue-500`}>
+                            <Pencil size={18} />
+                        </button>
+                    )}
+
                     {!hideDeleteBtn && (
                         <button
+                            type="button"
                             onClick={onDelete}
-                            className="text-gray-400 hover:text-red-800 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                            title="Delete"
+                            className={`${actionBtn} hover:text-red-800`}>
                             <Trash2 size={18} />
                         </button>
                     )}

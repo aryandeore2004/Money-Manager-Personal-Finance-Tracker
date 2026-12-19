@@ -2,7 +2,9 @@ package in.aryandeore.moneymanager.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import in.aryandeore.moneymanager.dto.ExpenseDTO;
 import in.aryandeore.moneymanager.entity.CategoryEntity;
@@ -26,11 +28,29 @@ public class ExpenseService {
     // Adds a new expense to the database
     public ExpenseDTO addExpense(ExpenseDTO dto) {
         ProfileEntity profile = profileService.getCurrentProfile();
-        CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
+        CategoryEntity category = categoryRepository.findByIdAndProfileId(dto.getCategoryId(), profile.getId())
                 .orElseThrow(() -> new RuntimeException("Category not found"));
         ExpenseEntity newExpense = toEntity(dto, profile, category);
         newExpense = expenseRepository.save(newExpense);
         return toDTO(newExpense);
+    }
+
+    // Update an existing expense of the current user
+    public ExpenseDTO updateExpense(Long expenseId, ExpenseDTO dto) {
+        ProfileEntity profile = profileService.getCurrentProfile();
+        ExpenseEntity entity = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found"));
+        if (!entity.getProfile().getId().equals(profile.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to update this expense");
+        }
+        CategoryEntity category = categoryRepository.findByIdAndProfileId(dto.getCategoryId(), profile.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+        entity.setName(dto.getName());
+        entity.setIcon(dto.getIcon());
+        entity.setAmount(dto.getAmount());
+        entity.setDate(dto.getDate());
+        entity.setCategory(category);
+        return toDTO(expenseRepository.save(entity));
     }
 
     // Retrieves all expenses for current month/based on the start date and end date

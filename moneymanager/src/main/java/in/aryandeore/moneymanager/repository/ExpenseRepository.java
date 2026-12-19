@@ -38,4 +38,7 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long> {
 
     //select * from tbl_expenses where profile_id = ?1 and date = ?2
     List<ExpenseEntity> findByProfileIdAndDate(Long profileId, LocalDate date);
+
+    //used before deleting a category
+    boolean existsByCategoryId(Long categoryId);
 }

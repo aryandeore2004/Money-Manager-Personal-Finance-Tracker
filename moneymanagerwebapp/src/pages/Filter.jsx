@@ -7,6 +7,8 @@ import { API_ENDPOINTS } from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
 import TransactionInfoCard from "../components/TransactionInfoCard.jsx";
 import moment from "moment";
+import Pagination from "../components/Pagination.jsx";
+import usePagination from "../hooks/usePagination.js";
 
 const Filter = () => {
   useUser();
@@ -18,6 +20,10 @@ const Filter = () => {
   const [sortOrder, setSortOrder] = useState("asc");
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const { pageItems, page, totalPages, setPage, resetPage } = usePagination(
+    transactions,
+    10
+  );
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -31,8 +37,8 @@ const Filter = () => {
         sortField,
         sortOrder,
       });
-      console.log("transactions: ", response.data);
       setTransactions(response.data);
+      resetPage();
     } catch (error) {
       console.error("Failed to fetch transactions: ", error);
       toast.error(
@@ -113,7 +119,7 @@ const Filter = () => {
               >
                 <option value="date">Date</option>
                 <option value="amount">Amount</option>
-                <option value="category">Category</option>
+                <option value="category.name">Category</option>
               </select>
             </div>
             <div>
@@ -171,7 +177,7 @@ const Filter = () => {
             ""
           )}
           {loading ? <p className="text-gray-500">Loading Transactions</p> : ""}
-          {transactions.map((transaction) => (
+          {pageItems.map((transaction) => (
             <TransactionInfoCard
               key={transaction.id}
               title={transaction.name}
@@ -182,6 +188,7 @@ const Filter = () => {
               hideDeleteBtn
             />
           ))}
+          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
       </div>
     </Dashboard>

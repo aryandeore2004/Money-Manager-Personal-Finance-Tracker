@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {useUser} from "../hooks/useUser.jsx";
 import axiosConfig from "../util/axiosConfig.jsx";
@@ -10,14 +9,15 @@ import ExpenseList from "../components/ExpenseList.jsx";
 import Modal from "../components/Modal.jsx";
 import AddExpenseForm from "../components/AddExpenseForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
+import {validateTransaction} from "../util/transactionValidation.js";
 
 const Expense = () => {
     useUser();
-    const navigate = useNavigate();
     const [expenseData, setExpenseData] = useState([]);
     const [categories, setCategories] = useState([]); // New state for expense categories
     const [loading, setLoading] = useState(false);
     const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false);
+    const [editExpense, setEditExpense] = useState(null); // expense being edited, or null
     const [openDeleteAlert, setOpenDeleteAlert] = useState({
         show: false,
         data: null,
@@ -63,40 +63,19 @@ const Expense = () => {
 
     // Handle Add Expense
     const handleAddExpense = async (expense) => {
-        const { name, categoryId, amount, date, icon } = expense; // Changed 'category' to 'categoryId'
+        const { name, categoryId, amount, date, icon } = expense;
 
-        if (!name.trim()) {
-            toast.error("Name is required.");
-            return;
-        }
-
-        // Validation Checks
-        if (!categoryId) { // Validate categoryId now
-            toast.error("Category is required.");
-            return;
-        }
-
-        if (!amount || isNaN(amount) || Number(amount) <= 0) {
-            toast.error("Amount should be a valid number greater than 0.");
-            return;
-        }
-
-        if (!date) {
-            toast.error("Date is required.");
-            return;
-        }
-
-        const today = new Date().toISOString().split('T')[0];
-        if (date > today) {
-            toast.error('Date cannot be in the future');
+        const validationError = validateTransaction(expense);
+        if (validationError) {
+            toast.error(validationError);
             return;
         }
 
         try {
             await axiosConfig.post(API_ENDPOINTS.ADD_EXPENSE, {
                 name,
-                categoryId, // Pass categoryId to the API
-                amount: Number(amount), // Ensure amount is a number
+                categoryId,
+                amount: Number(amount),
                 date,
                 icon,
             });
@@ -111,6 +90,37 @@ const Expense = () => {
                 error.response?.data?.message || error.message
             );
             toast.error(error.response?.data?.message || "Failed to add expense.");
+        }
+    };
+
+    // Handle Update Expense
+    const handleUpdateExpense = async (expense) => {
+        const { name, categoryId, amount, date, icon } = expense;
+
+        const validationError = validateTransaction(expense);
+        if (validationError) {
+            toast.error(validationError);
+            return;
+        }
+
+        try {
+            await axiosConfig.put(API_ENDPOINTS.UPDATE_EXPENSE(editExpense.id), {
+                name,
+                categoryId,
+                amount: Number(amount),
+                date,
+                icon,
+            });
+
+            setEditExpense(null);
+            toast.success("Expense updated successfully");
+            fetchExpenseDetails();
+        } catch (error) {
+            console.error(
+                "Error updating expense:",
+                error.response?.data?.message || error.message
+            );
+            toast.error(error.response?.data?.message || "Failed to update expense.");
         }
     };
 
@@ -190,6 +200,7 @@ const Expense = () => {
 
                     <ExpenseList
                         transactions={expenseData}
+                        onEdit={(expense) => setEditExpense(expense)}
                         onDelete={(id) => {
                             setOpenDeleteAlert({ show: true, data: id });
                         }}
@@ -206,6 +217,19 @@ const Expense = () => {
                         <AddExpenseForm
                             onAddExpense={handleAddExpense}
                             categories={categories} // Pass categories here
+                        />
+                    </Modal>
+
+                    <Modal
+                        isOpen={editExpense !== null}
+                        onClose={() => setEditExpense(null)}
+                        title="Edit Expense"
+                    >
+                        <AddExpenseForm
+                            onAddExpense={handleUpdateExpense}
+                            categories={categories}
+                            initialData={editExpense}
+                            isEditing={true}
                         />
                     </Modal>
 

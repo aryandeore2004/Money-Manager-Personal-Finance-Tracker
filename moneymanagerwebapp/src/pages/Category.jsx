@@ -8,6 +8,7 @@ import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
 import Modal from "../components/Modal.jsx";
 import AddCategoryForm from "../components/AddCategoryForm.jsx";
+import DeleteAlert from "../components/DeleteAlert.jsx";
 
 const Category = () => {
     useUser();
@@ -16,6 +17,7 @@ const Category = () => {
     const [openAddCategoryModal, setOpenAddCategoryModal] = useState(false);
     const [openEditCategoryModal, setOpenEditCategoryModal] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [categoryToDelete, setCategoryToDelete] = useState(null);
 
     const fetchCategoryDetails = async () => {
         if (loading) return;
@@ -25,7 +27,6 @@ const Category = () => {
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_CATEGORIES);
             if (response.status === 200) {
-                console.log('categories',response.data);
                 setCategoryData(response.data);
             }
         }catch(error) {
@@ -100,6 +101,19 @@ const Category = () => {
         }
     }
 
+    const handleDeleteCategory = async () => {
+        try {
+            await axiosConfig.delete(API_ENDPOINTS.DELETE_CATEGORY(categoryToDelete.id));
+            setCategoryToDelete(null);
+            toast.success("Category deleted successfully");
+            fetchCategoryDetails();
+        }catch(error) {
+            console.error('Error deleting category:', error.response?.data?.message || error.message);
+            setCategoryToDelete(null);
+            toast.error(error.response?.data?.message || "Failed to delete category.");
+        }
+    }
+
     return (
         <Dashboard activeMenu="Category">
             <div className="my-5 mx-auto">
@@ -115,7 +129,11 @@ const Category = () => {
                 </div>
 
                 {/* Category list */}
-                <CategoryList categories={categoryData} onEditCategory={handleEditCategory} />
+                <CategoryList
+                    categories={categoryData}
+                    onEditCategory={handleEditCategory}
+                    onDeleteCategory={(category) => setCategoryToDelete(category)}
+                />
 
                 {/* Adding category modal*/}
                 <Modal
@@ -138,6 +156,17 @@ const Category = () => {
                         initialCategoryData={selectedCategory}
                         onAddCategory={handleUpdateCategory}
                         isEditing={true}
+                    />
+                </Modal>
+                {/* Delete category modal*/}
+                <Modal
+                    isOpen={categoryToDelete !== null}
+                    onClose={() => setCategoryToDelete(null)}
+                    title="Delete Category"
+                >
+                    <DeleteAlert
+                        content={`Are you sure you want to delete the category "${categoryToDelete?.name}"?`}
+                        onDelete={handleDeleteCategory}
                     />
                 </Modal>
             </div>

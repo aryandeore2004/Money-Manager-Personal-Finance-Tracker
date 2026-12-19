@@ -1,6 +1,12 @@
-import {Layers2, Pencil} from "lucide-react";
+import {Layers2, Pencil, Trash2} from "lucide-react";
+import Pagination from "./Pagination.jsx";
+import usePagination from "../hooks/usePagination.js";
 
-const CategoryList = ({categories, onEditCategory}) => {
+const PAGE_SIZE = 12;
+
+const CategoryList = ({categories, onEditCategory, onDeleteCategory}) => {
+    const {pageItems, page, totalPages, setPage} = usePagination(categories, PAGE_SIZE);
+
     return (
         <div className="card p-4">
             <div className="flex items-center justify-between mb-4">
@@ -14,7 +20,7 @@ const CategoryList = ({categories, onEditCategory}) => {
                 </p>
             ): (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {categories.map((category) => (
+                    {pageItems.map((category) => (
                         <div
                             key={category.id}
                             className="group relative flex items-center gap-4 p-3 rounded-lg hover:bg-gray-100/60">
@@ -29,7 +35,6 @@ const CategoryList = ({categories, onEditCategory}) => {
                                 )}
                             </div>
 
-
                             {/* Category Details*/}
                             <div className="flex-1 flex items-center justify-between">
                                 {/* Category name and type*/}
@@ -41,12 +46,21 @@ const CategoryList = ({categories, onEditCategory}) => {
                                         {category.type}
                                     </p>
                                 </div>
-                                {/* Action buttons*/}
+                                {/* Action buttons: always visible on touch screens, on hover for desktop */}
                                 <div className="flex items-center gap-2">
                                     <button
+                                        type="button"
+                                        title="Edit"
                                         onClick={() => onEditCategory(category)}
-                                        className="text-gray-400 hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                        className="text-gray-400 hover:text-blue-500 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer">
                                         <Pencil size={18} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        title="Delete"
+                                        onClick={() => onDeleteCategory(category)}
+                                        className="text-gray-400 hover:text-red-800 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-pointer">
+                                        <Trash2 size={18} />
                                     </button>
                                 </div>
                             </div>
@@ -55,6 +69,8 @@ const CategoryList = ({categories, onEditCategory}) => {
                     ))}
                 </div>
             )}
+
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
     );
 }

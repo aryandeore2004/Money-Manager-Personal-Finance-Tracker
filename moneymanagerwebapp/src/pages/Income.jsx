@@ -5,12 +5,11 @@ import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
 import IncomeList from "../components/IncomeList.jsx";
-import log from "eslint-plugin-react/lib/util/log.js";
 import Modal from "../components/Modal.jsx";
-import {Plus} from "lucide-react";
 import AddIncomeForm from "../components/AddIncomeForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
 import IncomeOverview from "../components/IncomeOverview.jsx";
+import {validateTransaction} from "../util/transactionValidation.js";
 
 const Income = () => {
     useUser();
@@ -19,6 +18,7 @@ const Income = () => {
     const [loading, setLoading] = useState(false);
 
     const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
+    const [editIncome, setEditIncome] = useState(null); // income being edited, or null
     const [openDeleteAlert, setOpenDeleteAlert] = useState({
         show: false,
         data: null,
@@ -48,7 +48,6 @@ const Income = () => {
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.CATEGORY_BY_TYPE("income"));
             if (response.status === 200) {
-                console.log('income categories', response.data);
                 setCategories(response.data);
             }
         }catch(error) {
@@ -61,30 +60,9 @@ const Income = () => {
     const handleAddIncome = async (income) => {
         const {name, amount, date, icon, categoryId} = income;
 
-        //validation
-        if (!name.trim()) {
-            toast.error("Please enter a name");
-            return;
-        }
-
-        if (!amount || isNaN(amount) || Number(amount) <= 0) {
-            toast.error("Amount should be a valid number greater than 0");
-            return;
-        }
-
-        if (!date) {
-            toast.error("Please select a date");
-            return;
-        }
-
-        const today = new Date().toISOString().split('T')[0];
-        if (date > today) {
-            toast.error('Date cannot be in the future');
-            return;
-        }
-
-        if (!categoryId) {
-            toast.error("Please select a category");
+        const validationError = validateTransaction(income);
+        if (validationError) {
+            toast.error(validationError);
             return;
         }
 
@@ -105,6 +83,33 @@ const Income = () => {
         }catch(error){
             console.log('Error adding income', error);
             toast.error(error.response?.data?.message || "Failed to adding income");
+        }
+    }
+
+    //update an existing income
+    const handleUpdateIncome = async (income) => {
+        const {name, amount, date, icon, categoryId} = income;
+
+        const validationError = validateTransaction(income);
+        if (validationError) {
+            toast.error(validationError);
+            return;
+        }
+
+        try {
+            await axiosConfig.put(API_ENDPOINTS.UPDATE_INCOME(editIncome.id), {
+                name,
+                amount: Number(amount),
+                date,
+                icon,
+                categoryId,
+            })
+            setEditIncome(null);
+            toast.success("Income updated successfully");
+            fetchIncomeDetails();
+        }catch(error){
+            console.log('Error updating income', error);
+            toast.error(error.response?.data?.message || "Failed to update income");
         }
     }
 
@@ -168,6 +173,7 @@ const Income = () => {
 
                     <IncomeList
                         transactions={incomeData}
+                        onEdit={(income) => setEditIncome(income)}
                         onDelete={(id) => setOpenDeleteAlert({show: true, data: id})}
                         onDownload={handleDownloadIncomeDetails}
                         onEmail={handleEmailIncomeDetails}
@@ -182,6 +188,20 @@ const Income = () => {
                         <AddIncomeForm
                             onAddIncome={(income) => handleAddIncome(income)}
                             categories={categories}
+                        />
+                    </Modal>
+
+                    {/* Edit Income Modal */}
+                    <Modal
+                        isOpen={editIncome !== null}
+                        onClose={() => setEditIncome(null)}
+                        title="Edit Income"
+                    >
+                        <AddIncomeForm
+                            onAddIncome={handleUpdateIncome}
+                            categories={categories}
+                            initialData={editIncome}
+                            isEditing={true}
                         />
                     </Modal>
 

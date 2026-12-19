@@ -33,4 +33,7 @@ public interface IncomeRepository extends JpaRepository<IncomeEntity, Long> {
 
     //select * from tbl_incomes where profile_id = ?1 and date between ?2 and ?3
     List<IncomeEntity> findByProfileIdAndDateBetween(Long profileId, LocalDate startDate, LocalDate endDate);
+
+    //used before deleting a category
+    boolean existsByCategoryId(Long categoryId);
 }
