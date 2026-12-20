@@ -8,6 +8,7 @@ A full-stack personal finance application built with **React, Spring Boot and My
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🖥️ **Frontend (App)** | [money-manager-frontend-1j4d.onrender.com](https://money-manager-frontend-1j4d.onrender.com)                                                 |
 | ⚙️ **Backend (API)**  | [money-manager-backend-zmnj.onrender.com/api/v1.0](https://money-manager-backend-zmnj.onrender.com/api/v1.0)                                 |
+| 🗄️ **Database**       | Hosted on [TiDB Cloud Starter](https://tidbcloud.com) (MySQL-compatible)                                                                     |
 | ❤️ **Health Check**   | [/api/v1.0/health](https://money-manager-backend-zmnj.onrender.com/api/v1.0/health)                                                          |
 | 📦 **Source Code**    | [github.com/aryandeore2004/Money-Manager-Personal-Finance-Tracker](https://github.com/aryandeore2004/Money-Manager-Personal-Finance-Tracker) |
 
@@ -46,20 +47,20 @@ A full-stack personal finance application built with **React, Spring Boot and My
 
 ## 🛠️ Tech Stack
 
-| Layer         | Technologies                                           |
-| ------------- | ------------------------------------------------------ |
-| Frontend      | React 18, JavaScript, Vite, Tailwind CSS, React Router |
-| Backend       | Java 23, Spring Boot 3.5.5                             |
-| Database      | MySQL 8.4                                              |
-| Security      | Spring Security, JWT                                   |
-| ORM           | Spring Data JPA, Hibernate                             |
-| API           | REST APIs, Axios                                       |
-| Charts        | Recharts                                               |
-| Email         | Brevo (HTTP API)                                       |
-| Image Storage | Cloudinary                                             |
-| Testing       | Vitest, React Testing Library                          |
-| Web Server    | Nginx (Docker)                                         |
-| Deployment    | Render, Docker, Docker Compose                         |
+| Layer         | Technologies                                                        |
+| ------------- | ------------------------------------------------------------------- |
+| Frontend      | React 18, JavaScript, Vite, Tailwind CSS, React Router              |
+| Backend       | Java 23, Spring Boot 3.5.5                                          |
+| Database      | MySQL 8.4 (local Docker), TiDB Cloud Starter (production)           |
+| Security      | Spring Security, JWT                                                |
+| ORM           | Spring Data JPA, Hibernate                                          |
+| API           | REST APIs, Axios                                                    |
+| Charts        | Recharts                                                            |
+| Email         | Brevo (HTTP API)                                                    |
+| Image Storage | Cloudinary                                                          |
+| Testing       | Vitest, React Testing Library                                       |
+| Web Server    | Nginx (Docker)                                                      |
+| Deployment    | Render (app), TiDB Cloud Starter (database), Docker, Docker Compose |
 
 ## 🏗️ Project Structure
 
@@ -167,18 +168,18 @@ VITE_CLOUDINARY_UPLOAD_PRESET=your_upload_preset
 
 **Backend**
 
-| Variable                     | Required | Description                                                          |
-| ---------------------------- | -------- | -------------------------------------------------------------------- |
-| `SPRING_DATASOURCE_URL`      | Yes      | JDBC URL, for example `jdbc:mysql://host:3306/moneymanager`          |
-| `SPRING_DATASOURCE_USERNAME` | Yes      | Database user                                                        |
-| `SPRING_DATASOURCE_PASSWORD` | Yes      | Database password                                                    |
-| `JWT_SECRET`                 | Yes      | Long random secret (at least 32 characters) used to sign tokens      |
-| `BREVO_API_KEY`              | Yes      | Brevo API key used to send emails                                    |
-| `MAIL_FROM`                  | Yes      | Sender address verified in Brevo                                     |
-| `FRONTEND_URL`               | Yes      | Public URL of the frontend                                           |
-| `ACTIVATION_URL`             | Yes      | Public URL of the backend, used to build the account activation link |
-| `DDL_AUTO`                   | No       | Hibernate schema mode (default `update`)                             |
-| `SHOW_SQL`                   | No       | Set to `false` in production to keep logs clean                      |
+| Variable                     | Required | Description                                                                                             |
+| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `SPRING_DATASOURCE_URL`      | Yes      | JDBC URL, for example `jdbc:mysql://host:3306/moneymanager` (see the TiDB example below for production) |
+| `SPRING_DATASOURCE_USERNAME` | Yes      | Database user                                                                                           |
+| `SPRING_DATASOURCE_PASSWORD` | Yes      | Database password                                                                                       |
+| `JWT_SECRET`                 | Yes      | Long random secret (at least 32 characters) used to sign tokens                                         |
+| `BREVO_API_KEY`              | Yes      | Brevo API key used to send emails                                                                       |
+| `MAIL_FROM`                  | Yes      | Sender address verified in Brevo                                                                        |
+| `FRONTEND_URL`               | Yes      | Public URL of the frontend                                                                              |
+| `ACTIVATION_URL`             | Yes      | Public URL of the backend, used to build the account activation link                                    |
+| `DDL_AUTO`                   | No       | Hibernate schema mode (default `update`)                                                                |
+| `SHOW_SQL`                   | No       | Set to `false` in production to keep logs clean                                                         |
 
 **Frontend (build time)**
 
@@ -191,6 +192,22 @@ VITE_CLOUDINARY_UPLOAD_PRESET=your_upload_preset
 ## ☁️ Deploying on Render
 
 The live app is deployed from this repository. Pushing to GitHub redeploys it automatically.
+
+**Database (TiDB Cloud Starter)**
+
+The production database runs on [TiDB Cloud Starter](https://tidbcloud.com), which is MySQL-compatible, so the app uses the normal MySQL driver. Tables are created automatically by Hibernate on first start (`DDL_AUTO=update`).
+
+1. Create a TiDB Cloud Starter cluster and open it, then click **Connect** (Connect With: _General_).
+2. Copy the host, port (`4000`), username and password, and create a database such as `moneymanager`.
+3. TiDB Cloud Starter only accepts secure (TLS) connections, so the JDBC URL needs the `sslMode` setting. Set these on the backend service:
+
+```env
+SPRING_DATASOURCE_URL=jdbc:mysql://<host>:4000/moneymanager?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3
+SPRING_DATASOURCE_USERNAME=<username from the Connect dialog, for example xxxxxx.root>
+SPRING_DATASOURCE_PASSWORD=<your TiDB password>
+```
+
+Never commit real database credentials to GitHub. Keep them in Render's environment settings.
 
 **Backend (Docker web service, root directory `moneymanager`)**
 
