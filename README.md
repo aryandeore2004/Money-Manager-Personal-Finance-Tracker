@@ -4,24 +4,28 @@ A full-stack personal finance application built with **React, Spring Boot and My
 
 ## 🌐 Live Demo
 
-| Service | Link |
-|---|---|
-| 🖥️ **Frontend (App)** | [money-manager-frontend-1j4d.onrender.com](https://money-manager-frontend-1j4d.onrender.com) |
-| ⚙️ **Backend (API)** | [money-manager-backend-zmnj.onrender.com/api/v1.0](https://money-manager-backend-zmnj.onrender.com/api/v1.0) |
-| ❤️ **Health Check** | [/api/v1.0/health](https://money-manager-backend-zmnj.onrender.com/api/v1.0/health) |
-| 📦 **Source Code** | [github.com/aryandeore2004/Money-Manager-Personal-Finance-Tracker](https://github.com/aryandeore2004/Money-Manager-Personal-Finance-Tracker) |
+| Service               | Link                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🖥️ **Frontend (App)** | [money-manager-frontend-1j4d.onrender.com](https://money-manager-frontend-1j4d.onrender.com)                                                 |
+| ⚙️ **Backend (API)**  | [money-manager-backend-zmnj.onrender.com/api/v1.0](https://money-manager-backend-zmnj.onrender.com/api/v1.0)                                 |
+| ❤️ **Health Check**   | [/api/v1.0/health](https://money-manager-backend-zmnj.onrender.com/api/v1.0/health)                                                          |
+| 📦 **Source Code**    | [github.com/aryandeore2004/Money-Manager-Personal-Finance-Tracker](https://github.com/aryandeore2004/Money-Manager-Personal-Finance-Tracker) |
 
 > ⏳ The app is hosted on Render. If it has been idle, the first request can take up to a minute while the server wakes up. Please wait and refresh once.
 
 ## 📸 Screenshots
 
-| Login | Sign Up |
-|---|---|
+| Login                           | Sign Up                            |
+| ------------------------------- | ---------------------------------- |
 | ![Login](screenshots/login.png) | ![Sign up](screenshots/signup.png) |
 
 **Dashboard**
 
 ![Dashboard](screenshots/dashboard.png)
+
+**Categories**
+
+![Categories](screenshots/category.png)
 
 **Reports**
 
@@ -29,7 +33,7 @@ A full-stack personal finance application built with **React, Spring Boot and My
 
 ## 🚀 Features
 
-- **Authentication:** Registration with email account activation, login with JWT, and automatic logout when the session expires.
+- **Authentication:** Registration with email account activation (the activation link opens the app's login page), login with JWT, and automatic logout when the session expires.
 - **Dashboard:** Total balance, income and expenses, recent transactions and a financial overview chart.
 - **Income & Expense Management:** Add, edit, delete and export records, with pagination on the lists.
 - **Category Management:** Create, edit and delete custom income and expense categories. A category that is still used by records cannot be deleted.
@@ -42,20 +46,20 @@ A full-stack personal finance application built with **React, Spring Boot and My
 
 ## 🛠️ Tech Stack
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React 18, JavaScript, Vite, Tailwind CSS, React Router |
-| Backend | Java 23, Spring Boot 3.5.5 |
-| Database | MySQL 8.4 |
-| Security | Spring Security, JWT |
-| ORM | Spring Data JPA, Hibernate |
-| API | REST APIs, Axios |
-| Charts | Recharts |
-| Email | Brevo (HTTP API) |
-| Image Storage | Cloudinary |
-| Testing | Vitest, React Testing Library |
-| Web Server | Nginx (Docker) |
-| Deployment | Render, Docker, Docker Compose |
+| Layer         | Technologies                                           |
+| ------------- | ------------------------------------------------------ |
+| Frontend      | React 18, JavaScript, Vite, Tailwind CSS, React Router |
+| Backend       | Java 23, Spring Boot 3.5.5                             |
+| Database      | MySQL 8.4                                              |
+| Security      | Spring Security, JWT                                   |
+| ORM           | Spring Data JPA, Hibernate                             |
+| API           | REST APIs, Axios                                       |
+| Charts        | Recharts                                               |
+| Email         | Brevo (HTTP API)                                       |
+| Image Storage | Cloudinary                                             |
+| Testing       | Vitest, React Testing Library                          |
+| Web Server    | Nginx (Docker)                                         |
+| Deployment    | Render, Docker, Docker Compose                         |
 
 ## 🏗️ Project Structure
 
@@ -98,6 +102,7 @@ Money-Manager/
 ## ⚙️ Getting Started
 
 ### Prerequisites
+
 - Docker Desktop with Docker Compose
 
 ### 1. Clone the Repository
@@ -123,11 +128,11 @@ docker compose up --build -d
 
 ### 4. Open the App
 
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend | http://localhost:8080/api/v1.0 |
-| MySQL | localhost:3307 |
+| Service  | URL                            |
+| -------- | ------------------------------ |
+| Frontend | http://localhost:5173          |
+| Backend  | http://localhost:8080/api/v1.0 |
+| MySQL    | localhost:3307                 |
 
 ### Useful Docker Commands
 
@@ -162,26 +167,26 @@ VITE_CLOUDINARY_UPLOAD_PRESET=your_upload_preset
 
 **Backend**
 
-| Variable | Required | Description |
-|---|---|---|
-| `SPRING_DATASOURCE_URL` | Yes | JDBC URL, for example `jdbc:mysql://host:3306/moneymanager` |
-| `SPRING_DATASOURCE_USERNAME` | Yes | Database user |
-| `SPRING_DATASOURCE_PASSWORD` | Yes | Database password |
-| `JWT_SECRET` | Yes | Long random secret (at least 32 characters) used to sign tokens |
-| `BREVO_API_KEY` | Yes | Brevo API key used to send emails |
-| `MAIL_FROM` | Yes | Sender address verified in Brevo |
-| `FRONTEND_URL` | Yes | Public URL of the frontend |
-| `ACTIVATION_URL` | Yes | Public URL of the backend, used to build the account activation link |
-| `DDL_AUTO` | No | Hibernate schema mode (default `update`) |
-| `SHOW_SQL` | No | Set to `false` in production to keep logs clean |
+| Variable                     | Required | Description                                                          |
+| ---------------------------- | -------- | -------------------------------------------------------------------- |
+| `SPRING_DATASOURCE_URL`      | Yes      | JDBC URL, for example `jdbc:mysql://host:3306/moneymanager`          |
+| `SPRING_DATASOURCE_USERNAME` | Yes      | Database user                                                        |
+| `SPRING_DATASOURCE_PASSWORD` | Yes      | Database password                                                    |
+| `JWT_SECRET`                 | Yes      | Long random secret (at least 32 characters) used to sign tokens      |
+| `BREVO_API_KEY`              | Yes      | Brevo API key used to send emails                                    |
+| `MAIL_FROM`                  | Yes      | Sender address verified in Brevo                                     |
+| `FRONTEND_URL`               | Yes      | Public URL of the frontend                                           |
+| `ACTIVATION_URL`             | Yes      | Public URL of the backend, used to build the account activation link |
+| `DDL_AUTO`                   | No       | Hibernate schema mode (default `update`)                             |
+| `SHOW_SQL`                   | No       | Set to `false` in production to keep logs clean                      |
 
 **Frontend (build time)**
 
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | Backend API base URL, ending in `/api/v1.0` |
-| `VITE_CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `VITE_CLOUDINARY_UPLOAD_PRESET` | Cloudinary unsigned upload preset |
+| Variable                        | Description                                 |
+| ------------------------------- | ------------------------------------------- |
+| `VITE_API_URL`                  | Backend API base URL, ending in `/api/v1.0` |
+| `VITE_CLOUDINARY_CLOUD_NAME`    | Cloudinary cloud name                       |
+| `VITE_CLOUDINARY_UPLOAD_PRESET` | Cloudinary unsigned upload preset           |
 
 ## ☁️ Deploying on Render
 
@@ -209,25 +214,25 @@ If the frontend is deployed with the included Dockerfile instead, Nginx already 
 
 Base URL: `/api/v1.0`. All endpoints need a `Bearer` token except the public ones marked below.
 
-| Area | Method and path | Description |
-|---|---|---|
-| Auth (public) | `POST /register` | Create an account and send the activation email |
-| Auth (public) | `GET /activate?token=` | Activate an account |
-| Auth (public) | `POST /login` | Log in and receive a JWT |
-| Profile | `GET /profile` | Current user details |
-| Health (public) | `GET /health`, `/status` | Check that the server is running |
-| Categories | `GET /categories`, `GET /categories/{type}` | List categories, or by `income` / `expense` |
-| Categories | `POST /categories`, `PUT /categories/{id}`, `DELETE /categories/{id}` | Create, update, delete |
-| Incomes | `GET /incomes` | Current month's incomes |
-| Incomes | `POST /incomes`, `PUT /incomes/{id}`, `DELETE /incomes/{id}` | Create, update, delete |
-| Expenses | `GET /expenses` | Current month's expenses |
-| Expenses | `POST /expenses`, `PUT /expenses/{id}`, `DELETE /expenses/{id}` | Create, update, delete |
-| Dashboard | `GET /dashboard` | Totals and recent transactions |
-| Filter | `POST /filter` | Filter and sort transactions |
-| Reports | `GET /reports/summary`, `/income`, `/expense`, `/export` | Report data and export |
-| Reports | `POST /reports/email` | Email a report |
-| Export | `GET /excel/download/income`, `/excel/download/expense` | Download Excel files |
-| Export | `GET /email/income-excel`, `/email/expense-excel` | Email Excel files |
+| Area            | Method and path                                                       | Description                                                                                                                                                  |
+| --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Auth (public)   | `POST /register`                                                      | Create an account and send the activation email. Returns a clear message if the email is already registered, and re-sends the link if it was never activated |
+| Auth (public)   | `GET /activate?token=`                                                | Activate an account, then redirect to the app's `/login` page                                                                                                |
+| Auth (public)   | `POST /login`                                                         | Log in and receive a JWT                                                                                                                                     |
+| Profile         | `GET /profile`                                                        | Current user details                                                                                                                                         |
+| Health (public) | `GET /health`, `/status`                                              | Check that the server is running                                                                                                                             |
+| Categories      | `GET /categories`, `GET /categories/{type}`                           | List categories, or by `income` / `expense`                                                                                                                  |
+| Categories      | `POST /categories`, `PUT /categories/{id}`, `DELETE /categories/{id}` | Create, update, delete                                                                                                                                       |
+| Incomes         | `GET /incomes`                                                        | Current month's incomes                                                                                                                                      |
+| Incomes         | `POST /incomes`, `PUT /incomes/{id}`, `DELETE /incomes/{id}`          | Create, update, delete                                                                                                                                       |
+| Expenses        | `GET /expenses`                                                       | Current month's expenses                                                                                                                                     |
+| Expenses        | `POST /expenses`, `PUT /expenses/{id}`, `DELETE /expenses/{id}`       | Create, update, delete                                                                                                                                       |
+| Dashboard       | `GET /dashboard`                                                      | Totals and recent transactions                                                                                                                               |
+| Filter          | `POST /filter`                                                        | Filter and sort transactions                                                                                                                                 |
+| Reports         | `GET /reports/summary`, `/income`, `/expense`, `/export`              | Report data and export                                                                                                                                       |
+| Reports         | `POST /reports/email`                                                 | Email a report                                                                                                                                               |
+| Export          | `GET /excel/download/income`, `/excel/download/expense`               | Download Excel files                                                                                                                                         |
+| Export          | `GET /email/income-excel`, `/email/expense-excel`                     | Email Excel files                                                                                                                                            |
 
 ## 🧪 Testing
 

@@ -1,6 +1,7 @@
 package in.aryandeore.moneymanager.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,6 +10,7 @@ import in.aryandeore.moneymanager.dto.AuthDTO;
 import in.aryandeore.moneymanager.dto.ProfileDTO;
 import in.aryandeore.moneymanager.service.ProfileService;
 
+import java.net.URI;
 import java.util.Map;
 
 @RestController
@@ -17,6 +19,9 @@ public class ProfileController {
 
     private final ProfileService profileService;
 
+    @Value("${money.manager.frontend.url}")
+    private String frontendUrl;
+
     @PostMapping("/register")
     public ResponseEntity<ProfileDTO> registerProfile(@RequestBody ProfileDTO profileDTO) {
         ProfileDTO registeredProfile = profileService.registerProfile(profileDTO);
@@ -24,13 +29,13 @@ public class ProfileController {
     }
 
     @GetMapping("/activate")
-    public ResponseEntity<String> activateProfile(@RequestParam String token) {
+    public ResponseEntity<Void> activateProfile(@RequestParam String token) {
         boolean isActivated = profileService.activateProfile(token);
-        if (isActivated) {
-            return ResponseEntity.ok("Profile activated successfully");
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Activation token not found or already used");
-        }
+        //send the user to the login page of the app, which shows a success or error message
+        String base = frontendUrl.replaceAll("/+$", "");
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(base + "/login?activated=" + isActivated))
+                .build();
     }
 
     @PostMapping("/login")

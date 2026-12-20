@@ -1,7 +1,10 @@
 package in.aryandeore.moneymanager.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -9,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import in.aryandeore.moneymanager.dto.AuthDTO;
 import in.aryandeore.moneymanager.dto.ProfileDTO;
@@ -17,8 +21,10 @@ import in.aryandeore.moneymanager.repository.ProfileRepository;
 import in.aryandeore.moneymanager.util.JwtUtil;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProfileService {
@@ -33,15 +39,61 @@ public class ProfileService {
     private String activationURL;
 
     public ProfileDTO registerProfile(ProfileDTO profileDTO) {
+        //basic validation
+        if (profileDTO.getFullName() == null || profileDTO.getFullName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Full name is required");
+        }
+        String email = profileDTO.getEmail() == null ? "" : profileDTO.getEmail().trim();
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please enter a valid email address");
+        }
+        if (profileDTO.getPassword() == null || profileDTO.getPassword().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is required");
+        }
+
+        //email already registered?
+        Optional<ProfileEntity> existing = profileRepository.findByEmail(email);
+        if (existing.isPresent()) {
+            ProfileEntity profile = existing.get();
+            if (Boolean.TRUE.equals(profile.getIsActive())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "An account with this email already exists. Please log in.");
+            }
+            //registered earlier but never activated: send a fresh activation link
+            //(name and password are NOT changed, so nobody can take over someone else's email)
+            profile.setActivationToken(UUID.randomUUID().toString());
+            sendActivationEmail(profile);
+            profileRepository.save(profile);
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This email is registered but not activated yet. We sent a new activation link to your email.");
+        }
+
         ProfileEntity newProfile = toEntity(profileDTO);
+        newProfile.setEmail(email);
         newProfile.setActivationToken(UUID.randomUUID().toString());
-        newProfile = profileRepository.save(newProfile);
-        //send activation email
-        String activationLink = activationURL+"/api/v1.0/activate?token=" + newProfile.getActivationToken();
+        //send the email BEFORE saving: if sending fails, nothing is saved and the user can simply try again
+        sendActivationEmail(newProfile);
+        try {
+            newProfile = profileRepository.save(newProfile);
+        } catch (DataIntegrityViolationException e) {
+            //two people registered the same email at the same moment
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "An account with this email already exists. Please log in.");
+        }
+        return toDTO(newProfile);
+    }
+
+    private void sendActivationEmail(ProfileEntity profile) {
+        String activationLink = activationURL + "/api/v1.0/activate?token=" + profile.getActivationToken();
         String subject = "Activate your Money Manager account";
         String body = "Click on the following link to activate your account: " + activationLink;
-        emailService.sendEmail(newProfile.getEmail(), subject, body);
-        return toDTO(newProfile);
+        try {
+            emailService.sendEmail(profile.getEmail(), subject, body);
+        } catch (RuntimeException e) {
+            log.error("Could not send activation email: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                    "We could not send the activation email. Please try again in a moment.");
+        }
     }
 
     public ProfileEntity toEntity(ProfileDTO profileDTO) {

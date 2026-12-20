@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { assets } from "../assets/assets.js";
 import Input from "../components/Input.jsx";
 import { validateEmail } from "../util/validation.js";
@@ -24,6 +24,25 @@ const Login = () => {
   const { setUser } = useContext(AppContext);
 
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // The email activation link sends the user here with ?activated=true or ?activated=false
+  useEffect(() => {
+    const activated = searchParams.get("activated");
+    if (activated === null) return;
+
+    if (activated === "true") {
+      toast.success("Your account is activated. You can log in now.", {
+        id: "activation",
+      });
+    } else {
+      toast.error("This activation link is invalid or has expired.", {
+        id: "activation",
+      });
+    }
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Show a message when the user was sent here because their session expired
   useEffect(() => {

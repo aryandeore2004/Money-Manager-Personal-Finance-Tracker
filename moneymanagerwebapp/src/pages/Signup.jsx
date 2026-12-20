@@ -57,17 +57,17 @@ const Signup = () => {
             }
             const response = await axiosConfig.post(API_ENDPOINTS.REGISTER, {
                 fullName,
-                email,
+                email: email.trim(),
                 password,
                 profileImageUrl
             })
             if (response.status === 201) {
-                toast.success("Profile created successfully.");
+                toast.success("Account created! Check your email for the activation link.", {duration: 6000});
                 navigate("/login");
             }
         } catch(err) {
             console.error('Something went wrong', err);
-            setError(err.message);
+            setError(err.response?.data?.message || err.message);
         } finally {
             setIsLoading(false);
         }

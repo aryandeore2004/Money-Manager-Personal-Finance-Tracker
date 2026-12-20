@@ -7,6 +7,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [{ name: "Home", to: "/home" }];
+  const closeMenu = () => setIsMenuOpen(false);
 
   return (
     <header className="border-b border-gray-200">
@@ -26,7 +27,6 @@ const Header = () => {
               <Link
                 to={link.to}
                 key={link.name}
-                href={link.href}
                 className="text-gray-600 hover:text-purple-600 transition-colors"
               >
                 {link.name}
@@ -36,7 +36,7 @@ const Header = () => {
 
           {/* Action Buttons & Hamburger Menu */}
           <div className="flex items-center space-x-4">
-            <div className="hidden sm:flex items-center space-x-4">
+            <div className="flex items-center space-x-4">
               <Link
                 to="/login"
                 className="text-gray-600 hover:text-purple-600 transition-colors"
@@ -45,7 +45,7 @@ const Header = () => {
               </Link>
               <Link
                 to="/signup"
-                className="bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors"
+                className="hidden sm:inline-block bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors"
               >
                 Get Started
               </Link>
@@ -71,27 +71,30 @@ const Header = () => {
           <div className="container mx-auto px-4 py-4">
             <nav className="flex flex-col space-y-4">
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.name}
-                  href={link.href}
+                  to={link.to}
+                  onClick={closeMenu}
                   className="text-gray-600 hover:text-purple-600 transition-colors"
                 >
                   {link.name}
-                </a>
+                </Link>
               ))}
               <div className="flex flex-col space-y-3 pt-4 border-t border-gray-100">
-                <a
-                  href="#"
+                <Link
+                  to="/login"
+                  onClick={closeMenu}
                   className="text-gray-600 hover:text-purple-600 transition-colors w-full text-left"
                 >
                   Login
-                </a>
-                <a
-                  href="#"
+                </Link>
+                <Link
+                  to="/signup"
+                  onClick={closeMenu}
                   className="bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors text-center"
                 >
                   Get Started
-                </a>
+                </Link>
               </div>
             </nav>
           </div>
