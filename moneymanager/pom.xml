@@ -9,11 +9,11 @@
 
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>in.bushansirgur</groupId>
+	<groupId>in.aryandeore</groupId>
 	<artifactId>moneymanager</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>moneymanager</name>
-	<description>Demo project for Spring Boot</description>
+	<description>Money Manager - REST API for a personal finance tracker with JWT authentication, income and expense management, categories, reports and Excel exports. Built with Spring Boot and MySQL.</description>
 	<url/>
 	<licenses>
 		<license/>
